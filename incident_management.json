@@ -1,0 +1,62 @@
+{
+  "86f325ce2004154f0246": {
+    "alert": "Possible Brute Force Attack",
+    "ip": "192.168.1.20",
+    "username": "nan",
+    "severity": "MEDIUM",
+    "status": "Resolved",
+    "notes": [],
+    "history": [
+      {
+        "timestamp": "2026-12-05 07:11:26",
+        "type": "Status changed",
+        "details": "Open → Resolved"
+      }
+    ]
+  },
+  "39c21cdcad24f41f819a": {
+    "alert": "Possible Brute Force Attack",
+    "ip": "192.168.1.20",
+    "username": "Not available",
+    "severity": "MEDIUM",
+    "status": "Open",
+    "notes": [],
+    "history": [
+      {
+        "timestamp": "2026-12-05 13:38:26",
+        "type": "Status changed",
+        "details": "Open → Investigating"
+      },
+      {
+        "timestamp": "2026-12-05 13:38:28",
+        "type": "Status changed",
+        "details": "Investigating → Resolved"
+      },
+      {
+        "timestamp": "2026-12-05 13:38:34",
+        "type": "Status changed",
+        "details": "Resolved → Investigating"
+      },
+      {
+        "timestamp": "2026-12-05 13:38:43",
+        "type": "Status changed",
+        "details": "Investigating → Resolved"
+      },
+      {
+        "timestamp": "2026-12-05 13:38:46",
+        "type": "Status changed",
+        "details": "Resolved → Open"
+      },
+      {
+        "timestamp": "2026-12-06 08:21:50",
+        "type": "Status changed",
+        "details": "Open → Investigating"
+      },
+      {
+        "timestamp": "2026-12-06 08:21:54",
+        "type": "Status changed",
+        "details": "Investigating → Open"
+      }
+    ]
+  }
+}
