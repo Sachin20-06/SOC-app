@@ -79,37 +79,13 @@ SOC_PALETTES = {
         "rgb": "192,132,252", "rgb2": "167,139,250",
         "line": "192,132,252"
     },
-    "coral": {
-        "name": "Coral Horizon", "logo": "🟠",
-        "colors": ["#29191C", "#5A3035", "#915056", "#C67F82", "#E4B6B1", "#FAECE6"],
-        "bg": "#29191C", "surface": "#3B2429", "accent": "#C67F82",
-        "accent2": "#915056", "highlight": "#E4B6B1",
-        "rgb": "198,127,130", "rgb2": "145,80,86",
-        "line": "198,127,130"
-    },
-    "fern": {
-        "name": "Midnight Fern", "logo": "🟢",
-        "colors": ["#0A1412", "#17322E", "#27524B", "#4D7B73", "#8FB8AE", "#DCEBE6"],
-        "bg": "#0A1412", "surface": "#17322E", "accent": "#4D7B73",
-        "accent2": "#27524B", "highlight": "#8FB8AE",
-        "rgb": "77,123,115", "rgb2": "39,82,75",
-        "line": "77,123,115"
-    },
-    "lavender": {
-        "name": "Lavender Fog", "logo": "🟣",
-        "colors": ["#2F2936", "#584B63", "#84758D", "#B1A1B3", "#D8CBD6", "#F4EEF1"],
-        "bg": "#2F2936", "surface": "#413747", "accent": "#B1A1B3",
-        "accent2": "#84758D", "highlight": "#D8CBD6",
-        "rgb": "177,161,179", "rgb2": "132,117,141",
-        "line": "177,161,179"
-    },
-    "gold": {
-        "name": "Luxury Gold", "logo": "🟡",
-        "colors": ["#6B4E2E", "#F9E7B7", "#8A6A3A", "#D4B06A", "#E6C67A", "#EBCB7A"],
-        "bg": "#21170D", "surface": "#382817", "accent": "#D4B06A",
-        "accent2": "#8A6A3A", "highlight": "#F9E7B7",
-        "rgb": "212,176,106", "rgb2": "138,106,58",
-        "line": "212,176,106"
+    "orange": {
+        "name": "Black & Orange", "logo": "🟠",
+        "colors": ["#171717", "#2A1A14", "#7B321B", "#F25623", "#FF7848", "#FFD0BC"],
+        "bg": "#101010", "surface": "#211713", "accent": "#F25623",
+        "accent2": "#A83A1A", "highlight": "#FF7848",
+        "rgb": "242,86,35", "rgb2": "168,58,26",
+        "line": "242,86,35"
     },
     "neon": {
         "name": "Neon Green", "logo": "🟢",
@@ -120,20 +96,12 @@ SOC_PALETTES = {
         "line": "0,229,31"
     },
     "deep_purple": {
-        "name": "Black & Deep Purple", "logo": "🟣",
+        "name": "Black & Purple", "logo": "🟣",
         "colors": ["#000000", "#171017", "#2B092F", "#53085A", "#7B1683", "#C77AD0"],
         "bg": "#080509", "surface": "#171017", "accent": "#53085A",
         "accent2": "#7B1683", "highlight": "#C77AD0",
         "rgb": "83,8,90", "rgb2": "123,22,131",
         "line": "123,22,131"
-    },
-    "orange": {
-        "name": "Black & Orange", "logo": "🟠",
-        "colors": ["#171717", "#2A1A14", "#7B321B", "#F25623", "#FF7848", "#FFD0BC"],
-        "bg": "#101010", "surface": "#211713", "accent": "#F25623",
-        "accent2": "#A83A1A", "highlight": "#FF7848",
-        "rgb": "242,86,35", "rgb2": "168,58,26",
-        "line": "242,86,35"
     },
     "lime": {
         "name": "Black & Lime", "logo": "🟢",
@@ -150,13 +118,10 @@ def hex_rgb(value):
     return ",".join(str(int(value[index:index + 2], 16)) for index in (0, 2, 4))
 
 
-if "soc_color_palette" not in st.session_state:
+if st.session_state.get("soc_color_palette") not in SOC_PALETTES:
     st.session_state["soc_color_palette"] = "original"
 
-ACTIVE_PALETTE = SOC_PALETTES.get(
-    st.session_state.get("soc_color_palette", "original"),
-    SOC_PALETTES["original"]
-)
+ACTIVE_PALETTE = SOC_PALETTES[st.session_state["soc_color_palette"]]
 
 # ==========================================
 # SIN260 PREMIUM PURPLE THEME
@@ -773,6 +738,7 @@ _runtime_theme_css = r"""
 }
 .top-bar,.soc-hero,.kpi-card,.login-summary,.health-card,.activity-feed,
 [data-testid="stMetric"],.glass-panel,.appearance-card,.soc-table-container,
+.st-key-data_source_panel,.st-key-live_monitoring_panel,
 [data-testid="stDataFrame"],.nav-rail,.nav-panel {
  border-color:rgba(var(--theme-rgb),.30) !important;
  box-shadow:0 0 24px rgba(var(--theme-rgb),.12),0 14px 36px rgba(0,0,0,.28),
@@ -830,6 +796,31 @@ _runtime_theme_css = (_runtime_theme_css
  .replace("__SURFACE_RGBA__", f'rgba({hex_rgb(ACTIVE_PALETTE["surface"])},.93)')
  .replace("__BG_RGBA__", f'rgba({hex_rgb(ACTIVE_PALETTE["bg"])},.97)'))
 st.markdown(_runtime_theme_css, unsafe_allow_html=True)
+
+# Normalize every button state to the active palette, including tertiary/default buttons.
+st.markdown("""
+<style>
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    color: var(--text) !important;
+    border-color: rgba(var(--theme-rgb), .34) !important;
+    background: linear-gradient(135deg, rgba(var(--theme-rgb), .13), rgba(var(--theme-rgb2), .075)) !important;
+}
+[data-testid="stButton"] button[kind="primary"],
+[data-testid="stDownloadButton"] button,
+[data-testid="stFormSubmitButton"] button {
+    background: linear-gradient(120deg, rgba(var(--theme-rgb2), .92), rgba(var(--theme-rgb), .92)) !important;
+    border-color: rgba(var(--theme-rgb), .62) !important;
+}
+[data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover,
+[data-testid="stFormSubmitButton"] button:hover {
+    color: #fff !important;
+    border-color: rgba(var(--theme-rgb), .78) !important;
+    background: linear-gradient(120deg, rgba(var(--theme-rgb2), .30), rgba(var(--theme-rgb), .28)) !important;
+    box-shadow: 0 0 18px rgba(var(--theme-rgb), .20) !important;
+}
+</style>
+""", unsafe_allow_html=True)
 
 
 # Top-bar palette circles: styling (one colour per palette) and click callback.
@@ -1830,27 +1821,29 @@ st.markdown("""
     position: relative;
     min-height: 235px;
     padding: 24px 26px !important;
-    border: 1px solid transparent !important;
+    border: 1px solid rgba(var(--theme-rgb), .30) !important;
     border-radius: 22px !important;
-    background:
-        linear-gradient(145deg, rgba(29,18,43,0.58), rgba(12,8,22,0.50)) padding-box,
-        linear-gradient(135deg, rgba(var(--theme-rgb),0.70), rgba(34,211,238,0.48)) border-box !important;
-    backdrop-filter: blur(22px) saturate(145%);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    background: linear-gradient(145deg,
+        rgba(var(--theme-rgb), .105),
+        rgba(255,255,255, .035)) !important;
+    backdrop-filter: blur(22px) saturate(155%);
+    -webkit-backdrop-filter: blur(22px) saturate(155%);
     box-shadow:
-        0 0 26px rgba(var(--theme-rgb),0.15),
-        0 0 20px rgba(34,211,238,0.08),
-        0 16px 40px rgba(0,0,0,0.30),
-        inset 0 1px 0 rgba(255,255,255,0.07) !important;
-    transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+        0 0 24px rgba(var(--theme-rgb), .12),
+        0 14px 36px rgba(0,0,0,.28),
+        inset 0 1px 0 rgba(255,255,255,.055) !important;
+    transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s ease;
 }
 .st-key-data_source_panel:hover, .st-key-live_monitoring_panel:hover {
     transform: translateY(-3px);
+    border-color: rgba(var(--theme-rgb), .58) !important;
+    background: linear-gradient(145deg,
+        rgba(var(--theme-rgb), .14),
+        rgba(255,255,255, .045)) !important;
     box-shadow:
-        0 0 34px rgba(var(--theme-rgb),0.26),
-        0 0 28px rgba(34,211,238,0.16),
-        0 20px 46px rgba(0,0,0,0.36),
-        inset 0 1px 0 rgba(255,255,255,0.10) !important;
+        0 0 28px rgba(var(--theme-rgb), .20),
+        0 16px 38px rgba(0,0,0,.34),
+        inset 0 1px 0 rgba(255,255,255,.075) !important;
 }
 .st-key-data_source_panel h3, .st-key-live_monitoring_panel h3 {
     font-size: 18px; font-weight: 700; letter-spacing: -0.015em; margin: 0 0 4px 0; padding: 0;
@@ -1868,6 +1861,68 @@ st.markdown("""
 .live-status-pill.live-off .live-status-dot { background: #FBBF24; box-shadow: 0 0 10px rgba(251,191,36,0.6); }
 @media (max-width: 640px) {
     .st-key-data_source_panel, .st-key-live_monitoring_panel { min-height: 0; padding: 18px !important; }
+}
+</style>
+""", unsafe_allow_html=True)
+
+# Unified theme-aware styling for the data-source and live-monitoring cards.
+# All controls inherit the selected palette instead of Streamlit's default blue/purple.
+st.markdown("""
+<style>
+.st-key-data_source_panel, .st-key-live_monitoring_panel {
+    min-height: 235px !important;
+    box-shadow: 0 12px 34px rgba(0,0,0,.28),
+      0 0 22px rgba(var(--theme-rgb), .10),
+      inset 0 1px 0 rgba(255,255,255,.065) !important;
+}
+.st-key-data_source_panel:hover, .st-key-live_monitoring_panel:hover {
+    box-shadow: 0 16px 40px rgba(0,0,0,.32),
+      0 0 28px rgba(var(--theme-rgb), .17),
+      inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.st-key-data_source_panel [data-testid="stButton"] button,
+.st-key-live_monitoring_panel [data-testid="stButton"] button,
+.st-key-data_source_panel [data-testid="stRadio"] label,
+.st-key-live_monitoring_panel [data-testid="stRadio"] label {
+    border-radius: 12px !important;
+}
+.st-key-data_source_panel [data-testid="stButton"] button,
+.st-key-live_monitoring_panel [data-testid="stButton"] button {
+    color: var(--text) !important;
+    background: linear-gradient(135deg, rgba(var(--theme-rgb), .17), rgba(var(--theme-rgb2), .10)) !important;
+    border: 1px solid rgba(var(--theme-rgb), .38) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.055) !important;
+}
+.st-key-data_source_panel [data-testid="stButton"] button:hover,
+.st-key-live_monitoring_panel [data-testid="stButton"] button:hover {
+    border-color: rgba(var(--theme-rgb), .72) !important;
+    background: linear-gradient(135deg, rgba(var(--theme-rgb), .26), rgba(var(--theme-rgb2), .16)) !important;
+    box-shadow: 0 0 18px rgba(var(--theme-rgb), .18) !important;
+}
+.st-key-data_source_panel [data-testid="stRadio"] [role="radiogroup"] label,
+.st-key-live_monitoring_panel [data-testid="stRadio"] [role="radiogroup"] label {
+    background: rgba(var(--theme-rgb), .075) !important;
+    border: 1px solid rgba(var(--theme-rgb), .22) !important;
+    padding: 7px 12px !important;
+    transition: background .2s ease, border-color .2s ease;
+}
+.st-key-data_source_panel [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked),
+.st-key-live_monitoring_panel [data-testid="stRadio"] [role="radiogroup"] label:has(input:checked) {
+    background: rgba(var(--theme-rgb), .19) !important;
+    border-color: rgba(var(--theme-rgb), .62) !important;
+}
+.st-key-data_source_panel [data-testid="stRadio"] input,
+.st-key-live_monitoring_panel [data-testid="stRadio"] input,
+.st-key-data_source_panel [data-testid="stToggle"] input,
+.st-key-live_monitoring_panel [data-testid="stToggle"] input {
+    accent-color: var(--theme-accent) !important;
+}
+.st-key-data_source_panel [data-testid="stToggle"] [data-testid="stWidgetLabel"],
+.st-key-live_monitoring_panel [data-testid="stToggle"] [data-testid="stWidgetLabel"] {
+    color: var(--text) !important;
+}
+@media (max-width: 640px) {
+    .st-key-data_source_panel, .st-key-live_monitoring_panel { min-height: 0 !important; }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -3747,32 +3802,6 @@ def _render_live_dashboard():
     )
 
 
-    # ==========================================
-    # FOOTER
-    # ==========================================
-
-    st.divider()
-
-    st.html("""
-    <div class="soc-footer">
-
-        SECURITY INTELLIGENCE PLATFORM
-
-        <br><br>
-
-        BUILT WITH PRECISION BY
-        <span>SIN260</span>
-
-        <br>
-
-        <span style="color:#BBA9D5;font-weight:400;">
-            Made in India 🇮🇳
-        </span>
-
-    </div>
-    """)
-
-
 _render_live_dashboard()
 
 # ==========================================
@@ -3837,3 +3866,18 @@ for palette_row in palette_rows:
             on_click=_select_soc_palette,
             args=(palette_key,)
         )
+
+# ==========================================
+# FOOTER — BELOW APPEARANCE SETTINGS
+# ==========================================
+
+st.divider()
+st.html("""
+<div class="soc-footer">
+    SECURITY INTELLIGENCE PLATFORM
+    <br><br>
+    BUILT WITH PRECISION BY <span>SIN260</span>
+    <br>
+    <span style="color:var(--muted);font-weight:400;">Made in India 🇮🇳</span>
+</div>
+""")
