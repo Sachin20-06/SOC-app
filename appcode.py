@@ -932,13 +932,23 @@ st.markdown(
 .st-key-refresh_dashboard_mobile { display: none !important; }
 @media (max-width: 700px) {
     .st-key-top_bar { padding: 8px 10px !important; position: relative !important; }
-    .st-key-refresh_dashboard_mobile {
-        display: flex !important;
+
+    /* Keep the mobile controls together at the right edge of the top bar:
+       rainbow palette control first, refresh control second. */
+    .stApp .st-key-top_bar .st-key-soc_topbar_rainbow {
         position: absolute !important;
         top: 8px !important;
         right: 48px !important;
         width: 28px !important;
-        z-index: 20 !important;
+        z-index: 21 !important;
+    }
+    .st-key-refresh_dashboard_mobile {
+        display: flex !important;
+        position: absolute !important;
+        top: 8px !important;
+        right: 10px !important;
+        width: 28px !important;
+        z-index: 22 !important;
         justify-content: center !important;
         align-items: center !important;
     }
@@ -958,6 +968,9 @@ st.markdown(
         line-height: 1 !important;
         margin: 0 !important;
     }
+
+    /* Hide only the duplicate desktop refresh button on mobile. */
+    .st-key-refresh_dashboard { display: none !important; }
 }
 </style>
 <style>.st-key-top_bar { --palettes-open: """ + ("1" if _palettes_open else "0") + """; }
