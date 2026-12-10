@@ -909,12 +909,61 @@ st.markdown(
     filter: blur(11px); opacity: .6; animation: rainbow-spin 9s linear infinite;
 }
 @keyframes rainbow-spin { to { transform: rotate(360deg); } }
-@media (max-width: 700px) { .st-key-top_bar { padding: 8px 10px !important; } }
+/* Desktop only: move the complete palette row toward the rainbow control,
+   and tighten the row so the last colour sits close to the rainbow circle. */
+@media (min-width: 701px) {
+    .st-key-top_bar_palettes {
+        position: relative !important;
+        left: 12px !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stHorizontalBlock"] {
+        width: 250px !important;
+        gap: 4px !important;
+        padding-left: 2px !important;
+        padding-right: 2px !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        min-width: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+}
+/* Mobile-only refresh control. Keep the original desktop top bar untouched. */
+.st-key-refresh_dashboard_mobile { display: none !important; }
+@media (max-width: 700px) {
+    .st-key-top_bar { padding: 8px 10px !important; position: relative !important; }
+    .st-key-refresh_dashboard_mobile {
+        display: flex !important;
+        position: absolute !important;
+        top: 8px !important;
+        right: 48px !important;
+        width: 28px !important;
+        z-index: 20 !important;
+        justify-content: center !important;
+        align-items: center !important;
+    }
+    .st-key-refresh_dashboard_mobile button {
+        width: 28px !important;
+        min-width: 28px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        border-radius: 50% !important;
+        padding: 0 !important;
+        font-size: 20px !important;
+        line-height: 1 !important;
+    }
+    .st-key-refresh_dashboard_mobile button p {
+        display: block !important;
+        font-size: 20px !important;
+        line-height: 1 !important;
+        margin: 0 !important;
+    }
+}
 </style>
 <style>.st-key-top_bar { --palettes-open: """ + ("1" if _palettes_open else "0") + """; }
 """ + _topbar_circle_css + """
 .stApp .st-key-top_bar .st-key-soc_topbar_rainbow button { box-shadow: """ + _rainbow_ring + """ !important; transform: rotate(""" + ("180deg" if _palettes_open else "0deg") + """); }
-.st-key-top_bar_palettes { width: """ + ("340px" if _palettes_open else "0px") + """; opacity: """ + ("1" if _palettes_open else "0") + """; transform: translateX(""" + ("0" if _palettes_open else "28px") + """); pointer-events: """ + ("auto" if _palettes_open else "none") + """; }
+.st-key-top_bar_palettes { width: """ + ("280px" if _palettes_open else "0px") + """; opacity: """ + ("1" if _palettes_open else "0") + """; transform: translateX(""" + ("0" if _palettes_open else "28px") + """); pointer-events: """ + ("auto" if _palettes_open else "none") + """; }
 </style>
 """,
     unsafe_allow_html=True
@@ -1609,6 +1658,8 @@ with header_col:
                 help="Color palettes",
                 on_click=_toggle_topbar_palettes
             )
+            if st.button("↻", key="refresh_dashboard_mobile", help="Refresh Dashboard"):
+                st.rerun()
 
 
 with refresh_col:
@@ -1736,7 +1787,113 @@ with st.sidebar:
     <script>
     (function () {
         var win = window.parent, doc = win.document;
-        if (win.__socNavInstalled) { if (win.__socNavUpdate) win.__socNavUpdate(); return; }
+        // Desktop-only: clicking outside the native sidebar activates its
+        // actual top-right double-chevron collapse control.
+        if (win.__socOutsideSidebarClickHandler) {
+            doc.removeEventListener(
+                "click", win.__socOutsideSidebarClickHandler, true
+            );
+        }
+
+        function findSidebarCollapseControl(sidebar) {
+            var directSelectors = [
+                '[data-testid="stSidebarCollapseButton"]',
+                '[aria-label*="collapse sidebar" i]',
+                '[aria-label*="close sidebar" i]',
+                '[title*="collapse sidebar" i]',
+                '[title*="close sidebar" i]'
+            ];
+
+            for (var i = 0; i < directSelectors.length; i++) {
+                var direct = doc.querySelector(directSelectors[i]);
+                if (direct && direct.tagName === "BUTTON" &&
+                    !direct.disabled) return direct;
+            }
+
+            // The chevron's test id/accessible label differs across Streamlit
+            // releases. Find the visible button physically positioned in the
+            // sidebar's top header, preferring the rightmost one.
+            var sidebarRect = sidebar.getBoundingClientRect();
+            var candidates = Array.prototype.slice.call(
+                sidebar.querySelectorAll("button")
+            );
+
+            // Some Streamlit versions render the collapse button in a sibling
+            // header element, so include visible buttons in the header region.
+            Array.prototype.slice.call(doc.querySelectorAll("button"))
+                .forEach(function (button) {
+                    if (candidates.indexOf(button) === -1) {
+                        candidates.push(button);
+                    }
+                });
+
+            var matches = candidates.map(function (button) {
+                var rect = button.getBoundingClientRect();
+                var style = win.getComputedStyle(button);
+                var visible = style.display !== "none" &&
+                              style.visibility !== "hidden" &&
+                              rect.width > 0 && rect.height > 0;
+                var inHeaderBand = rect.top >= sidebarRect.top - 8 &&
+                                   rect.top < sidebarRect.top + 100;
+                var overlapsSidebar = rect.right > sidebarRect.left &&
+                                      rect.left < sidebarRect.right;
+                return {
+                    button: button,
+                    rect: rect,
+                    valid: visible && inHeaderBand && overlapsSidebar
+                };
+            }).filter(function (item) {
+                return item.valid;
+            });
+
+            matches.sort(function (a, b) {
+                return b.rect.right - a.rect.right;
+            });
+
+            return matches.length ? matches[0].button : null;
+        }
+
+        function closeExpandedSidebarFromOutside(event) {
+            if (!win.matchMedia("(min-width: 701px)").matches) return;
+
+            var sidebar = doc.querySelector('[data-testid="stSidebar"]');
+            if (!sidebar) return;
+
+            var sidebarRect = sidebar.getBoundingClientRect();
+            var sidebarStyle = win.getComputedStyle(sidebar);
+            var isExpanded = sidebarStyle.display !== "none" &&
+                             sidebarStyle.visibility !== "hidden" &&
+                             sidebarRect.width > 100 &&
+                             sidebarRect.right > 0 &&
+                             sidebarRect.left < win.innerWidth;
+            if (!isExpanded) return;
+
+            var path = typeof event.composedPath === "function"
+                ? event.composedPath()
+                : [];
+            if (path.indexOf(sidebar) !== -1) return;
+
+            var target = event.target;
+            if (target && target.closest &&
+                target.closest('[data-testid="stSidebar"]')) return;
+
+            var collapseControl = findSidebarCollapseControl(sidebar);
+            if (collapseControl) {
+                // Do not prevent the outside target's own click: the page action
+                // should still work while the sidebar closes.
+                collapseControl.click();
+            }
+        }
+
+        win.__socOutsideSidebarClickHandler = closeExpandedSidebarFromOutside;
+        doc.addEventListener(
+            "click", win.__socOutsideSidebarClickHandler, true
+        );
+
+        if (win.__socNavInstalled) {
+            if (win.__socNavUpdate) win.__socNavUpdate();
+            return;
+        }
         win.__socNavInstalled = true;
 
         var style = doc.createElement("style");
