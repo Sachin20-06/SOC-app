@@ -931,26 +931,34 @@ st.markdown(
 /* Mobile-only refresh control. Keep the original desktop top bar untouched. */
 .st-key-refresh_dashboard_mobile { display: none !important; }
 @media (max-width: 700px) {
-    .st-key-top_bar { padding: 8px 10px !important; position: relative !important; }
+    .st-key-top_bar {
+        padding: 8px 10px !important;
+        position: relative !important;
+        overflow: visible !important;
+        z-index: 30 !important;
+        margin-bottom: 12px !important;
+    }
 
-    /* Keep the mobile controls together at the right edge of the top bar:
-       rainbow palette control first, refresh control second. */
+    /* Keep the mobile controls in a fixed, non-overlapping pair:
+       rainbow on the left, refresh on the right. */
     .stApp .st-key-top_bar .st-key-soc_topbar_rainbow {
         position: absolute !important;
-        top: 8px !important;
-        right: 48px !important;
+        top: 50% !important;
+        right: 54px !important;
         width: 28px !important;
-        z-index: 21 !important;
+        z-index: 42 !important;
+        transform: translateY(-50%) !important;
     }
     .st-key-refresh_dashboard_mobile {
         display: flex !important;
         position: absolute !important;
-        top: 8px !important;
+        top: 50% !important;
         right: 10px !important;
         width: 28px !important;
-        z-index: 22 !important;
+        z-index: 43 !important;
         justify-content: center !important;
         align-items: center !important;
+        transform: translateY(-50%) !important;
     }
     .st-key-refresh_dashboard_mobile button {
         width: 28px !important;
@@ -981,6 +989,143 @@ st.markdown(
 """,
     unsafe_allow_html=True
 )
+
+# Mobile palette options replace the rainbow/refresh controls inside the same bar.
+# Desktop palette positioning and controls remain unchanged.
+_mobile_palette_open_css = """
+@keyframes mobile-controls-slide-out-right {
+    0%   { transform: translate(0, -50%); opacity: 1; }
+    100% { transform: translate(92px, -50%); opacity: 0; }
+}
+@keyframes mobile-palette-slide-in-left {
+    0%   { transform: translate(64px, -50%); opacity: 0; }
+    70%  { transform: translate(-3px, -50%); opacity: 1; }
+    100% { transform: translate(0, -50%); opacity: 1; }
+}
+@keyframes mobile-color-pop-in {
+    0%   { transform: translateX(16px) scale(.82); opacity: 0; }
+    100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+@media (max-width: 700px) {
+    /* Let both controls glide out to the right instead of disappearing abruptly. */
+    .st-key-top_bar .st-key-soc_topbar_rainbow,
+    .st-key-top_bar .st-key-refresh_dashboard_mobile {
+        animation: mobile-controls-slide-out-right .72s cubic-bezier(.22,1,.36,1) both !important;
+        pointer-events: none !important;
+    }
+    .st-key-top_bar_palettes {
+        position: absolute !important;
+        top: 50% !important;
+        right: 8px !important;
+        left: auto !important;
+        width: min(150px, calc(100% - 170px)) !important;
+        max-width: min(150px, calc(100% - 170px)) !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 2px 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+        z-index: 1000 !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        transform: translateY(-50%) !important;
+        animation: mobile-palette-slide-in-left .82s cubic-bezier(.22,1,.36,1) both !important;
+        background: transparent !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stHorizontalBlock"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 2px !important;
+        padding: 0 !important;
+        box-sizing: border-box !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stColumn"] {
+        min-width: 0 !important;
+        flex: 1 1 0 !important;
+        padding: 0 !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stButton"] { justify-content: center !important; }
+    .st-key-top_bar_palettes [data-testid="stButton"] button {
+        width: 21px !important;
+        min-width: 21px !important;
+        height: 21px !important;
+        min-height: 21px !important;
+        animation: mobile-color-pop-in .48s cubic-bezier(.22,1,.36,1) both !important;
+    }
+    /* Stagger from the rightmost circle toward the left for a flowing reveal. */
+    .st-key-top_bar_palettes [data-testid="stColumn"]:nth-child(1) button { animation-delay: .24s !important; }
+    .st-key-top_bar_palettes [data-testid="stColumn"]:nth-child(2) button { animation-delay: .18s !important; }
+    .st-key-top_bar_palettes [data-testid="stColumn"]:nth-child(3) button { animation-delay: .12s !important; }
+    .st-key-top_bar_palettes [data-testid="stColumn"]:nth-child(4) button { animation-delay: .06s !important; }
+    .st-key-top_bar_palettes [data-testid="stColumn"]:nth-child(5) button { animation-delay: 0s !important; }
+}
+</style>
+"""
+
+_mobile_palette_close_css = """
+@keyframes mobile-controls-slide-in-right {
+    0%   { transform: translate(92px, -50%); opacity: 0; }
+    72%  { transform: translate(-3px, -50%); opacity: 1; }
+    100% { transform: translate(0, -50%); opacity: 1; }
+}
+@keyframes mobile-palette-slide-out-left {
+    0%   { width: min(150px, calc(100% - 170px)); opacity: 1; transform: translateY(-50%) translateX(0); }
+    100% { width: 0; opacity: 0; transform: translateY(-50%) translateX(-64px); }
+}
+@media (max-width: 700px) {
+    /* Reverse the opening motion: palette glides left and controls return from right. */
+    .st-key-top_bar .st-key-soc_topbar_rainbow,
+    .st-key-top_bar .st-key-refresh_dashboard_mobile {
+        animation: mobile-controls-slide-in-right .72s cubic-bezier(.22,1,.36,1) both !important;
+    }
+    .st-key-top_bar_palettes {
+        position: absolute !important;
+        top: 50% !important;
+        right: 8px !important;
+        left: auto !important;
+        width: min(150px, calc(100% - 170px)) !important;
+        max-width: min(150px, calc(100% - 170px)) !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 2px 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+        z-index: 1000 !important;
+        pointer-events: none !important;
+        transform: translateY(-50%) !important;
+        animation: mobile-palette-slide-out-left .72s cubic-bezier(.22,1,.36,1) both !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stHorizontalBlock"] {
+        width: 100% !important;
+        min-width: 0 !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 2px !important;
+        padding: 0 !important;
+    }
+    .st-key-top_bar_palettes [data-testid="stButton"] button {
+        width: 21px !important; min-width: 21px !important;
+        height: 21px !important; min-height: 21px !important;
+        animation: mobile-color-pop-in .35s ease reverse both !important;
+    }
+}
+</style>
+"""
+
+if _palettes_open:
+    st.markdown("<style>" + _mobile_palette_open_css + "</style>", unsafe_allow_html=True)
+else:
+    st.markdown("<style>" + _mobile_palette_close_css + "</style>", unsafe_allow_html=True)
 
 
 # ==========================================
